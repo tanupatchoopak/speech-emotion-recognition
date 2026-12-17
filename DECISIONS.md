@@ -9,6 +9,7 @@ _Supersede an entry by adding a new one that references it; never edit an old en
 - D-004 — 2026-12-17 — Error causes from an acoustic check, not by ear
 - D-005 — 2026-12-17 — Demo rounds audio to int16 like the cache
 - D-006 — 2026-12-17 — Public GitHub repo with code only
+- D-007 — 2026-12-17 — THAI SER experiment: random split by utterance, studios 1–20, con mic
 
 ## D-001 — 2026-12-17 — Speaker-independent split
 Status: accepted
@@ -57,3 +58,15 @@ Decision: publish the `llm` folder as a public repo with code, notebooks (no out
 caches, models and own recordings out (`.gitignore`). README § Data and license states the RAVDESS license.
 Rationale: RAVDESS is CC BY-NC-SA 4.0; own recordings are personal data.
 Evidence: commits 664652d, 55f29c2; `.gitignore`, `README.md`.
+
+## D-007 — 2026-12-17 — THAI SER experiment: random split by utterance, studios 1–20, con mic
+Status: accepted
+Decision: a separate experiment in `02_thai_ser/` on THAI SER v1. Split randomly 80/10/10 by utterance, stratified by
+emotion, ignoring speaker and gender (the user's explicit choice; it departs from D-001). Use studios 1–20 only and the
+condenser (`con`) microphone file of each utterance; label = crowd majority vote, `None` dropped.
+Rationale: the user asked for a random per-file split without gender separation. Studio utterances are recorded by
+2–3 microphones at once, so a split over all files would put copies of one recording in train and test; one microphone
+per utterance avoids that (the labels are keyed by the `con` file). Studios 1–20 (about 3 GB) fit Colab and a free
+Drive. Shared actors make the scores optimistic for new speakers; the notebook and README say so.
+Evidence: `02_thai_ser/thai_ser.ipynb`, `02_thai_ser/README.md`; label file inspected: studios 1–20 have 5,713 labelled
+utterances, 318 without a majority.

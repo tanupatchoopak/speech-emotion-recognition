@@ -17,6 +17,9 @@ The project is finished: all steps (0, 1, 3–10 as notebooks, 2 as recordings) 
   Not recorded in the model card (one clip).
 - **Local tests** (synthetic data, a local venv outside the repo): steps 9 and 10 test scripts pass with no Pandas
   warning (2026-12-17).
+- **THAI SER follow-up (D-007):** first Colab run (CPU, 2026-12-17, about 2 h) finished; wav2vec2-base layer 0 test
+  macro-F1 0.645 [0.603, 0.682], MFCC 0.564. Numbers in [02_thai_ser/README.md](02_thai_ser/README.md); actors are
+  shared across splits, so the scores are optimistic.
 - **Not verified:** step 5 (CNN) after its last code change (own-F1 definition, seed-0 reuse); tested locally only.
 
 ## Next
@@ -27,4 +30,5 @@ The project is finished: all steps (0, 1, 3–10 as notebooks, 2 as recordings) 
 - Optional: add notes from more demo trials (several emotions, loudness matching on/off) to the model card's own
   recordings section.
 - Follow-up project ideas: noise augmentation in training, full wav2vec2 fine-tuning, speaker-grouped
-  cross-validation, more speakers or Thai speech.
+  cross-validation, more speakers. THAI SER: a Thai encoder (e.g. `airesearch/wav2vec2-large-xlsr-53-th`) on a GPU,
+  an actor-held-out split to measure new-speaker accuracy.

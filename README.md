@@ -8,7 +8,8 @@ Goal: practice ML end to end, from collecting data and preparing a dataset to tr
 00_warmup_mnist/        Warm-up exercise (about 1.5 hours)
   mnist_pytorch.ipynb   Hand-written training loop + testing on your own handwriting
   my_digits/            Your own digit images (file name starts with the true digit, e.g. 3_a.png)
-01_speech_emotion/      Main project: speech emotion recognition (see the README inside)
+01_speech_emotion/      Main project: speech emotion recognition on RAVDESS (see the README inside)
+02_thai_ser/            Follow-up: Thai speech emotion recognition on THAI SER (see the README inside)
 ```
 
 ## Opening a notebook in Colab
@@ -40,3 +41,7 @@ under **CC BY-NC-SA 4.0**:
 
 The notebooks download RAVDESS themselves; it is not redistributed here. Recordings of your own voice
 (`01_speech_emotion/my_recordings/`) are kept out of the repository.
+
+The Thai experiment in `02_thai_ser/` uses **THAI SER** (AIResearch, VISTEC, depa, Chulalongkorn University;
+https://github.com/vistec-AI/dataset-releases/releases/tag/v1) under **CC BY-SA 4.0**: attribution and share-alike
+apply; it is downloaded by the notebook and not redistributed here.
