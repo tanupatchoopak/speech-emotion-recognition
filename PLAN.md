@@ -31,4 +31,6 @@ The project is finished: all steps (0, 1, 3–10 as notebooks, 2 as recordings) 
   recordings section.
 - Follow-up project ideas: noise augmentation in training, full wav2vec2 fine-tuning, speaker-grouped
   cross-validation, more speakers. THAI SER: a Thai encoder (e.g. `airesearch/wav2vec2-large-xlsr-53-th`) on a GPU,
-  an actor-held-out split to measure new-speaker accuracy.
+  an actor-held-out split (or actor-grouped CV) to measure new-speaker accuracy; it can reuse the cached features in
+  `MyDrive/speech_emotion/thai_ser/`, so it takes minutes, not a new 2 h extraction. Offered to the user 2026-12-18,
+  not yet answered.

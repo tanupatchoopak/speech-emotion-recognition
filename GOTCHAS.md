@@ -13,6 +13,8 @@ _Repeatable, non-obvious traps only. Each: symptom / cause / avoidance / verific
 - Symptom: "Cannot connect to GPU backend" although T4 is selected; CNN training (step 5) takes >12 min per epoch on CPU.
 - Cause: the free-tier GPU usage limit.
 - Avoid: run CPU-friendly steps (4, 6 from cached features, 8–10) on CPU; leave step 5 for a GPU session.
+  wav2vec2-base feature extraction on CPU runs about 1.1 s per clip (THAI SER: 5,395 clips took about 1 h 40 min);
+  the THAI SER feature cache is saved every 500 clips, so a rerun resumes instead of starting over.
 - Verify: `torch.cuda.is_available()` and the runtime label in the top right.
 
 ## Drive mount times out
