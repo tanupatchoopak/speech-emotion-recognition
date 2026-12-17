@@ -4,3 +4,5 @@ data/
 __pycache__/
 .ipynb_checkpoints/
 .venv/
+01_speech_emotion/my_recordings/*
+!01_speech_emotion/my_recordings/.gitkeep
