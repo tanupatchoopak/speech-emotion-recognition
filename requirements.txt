@@ -1,0 +1,8 @@
+torch
+torchvision
+torchaudio
+soundfile
+pandas
+numpy
+matplotlib
+pillow
