@@ -10,6 +10,7 @@ _Supersede an entry by adding a new one that references it; never edit an old en
 - D-005 — 2026-12-17 — Demo rounds audio to int16 like the cache
 - D-006 — 2026-12-17 — Public GitHub repo with code only
 - D-007 — 2026-12-17 — THAI SER experiment: random split by utterance, studios 1–20, con mic
+- D-008 — 2026-12-18 — THAI SER: actor-grouped 5-fold CV for new-speaker scores
 
 ## D-001 — 2026-12-17 — Speaker-independent split
 Status: accepted
@@ -70,3 +71,14 @@ per utterance avoids that (the labels are keyed by the `con` file). Studios 1–
 Drive. Shared actors make the scores optimistic for new speakers; the notebook and README say so.
 Evidence: `02_thai_ser/thai_ser.ipynb`, `02_thai_ser/README.md`; label file inspected: studios 1–20 have 5,713 labelled
 utterances, 318 without a majority.
+
+## D-008 — 2026-12-18 — THAI SER: actor-grouped 5-fold CV for new-speaker scores
+Status: accepted
+Decision: add section 10 to `02_thai_ser/thai_ser.ipynb`: 5-fold out-of-fold predictions with `StratifiedGroupKFold`
+by actor (8 test actors per fold), plus the same protocol with `StratifiedKFold` by utterance for a like-for-like gap.
+The wav2vec2 layer is chosen per fold on an inner validation split of the training data; CIs bootstrap actors. D-007's
+random 80/10/10 split stays as the user's chosen headline experiment; this adds the new-speaker measure next to it.
+Rationale: the user asked to separate speakers between train and test after the D-007 scores. A single actor-held-out
+split would leave about 4 test actors (wide CI, like RAVDESS's 2); CV over all 40 actors uses every clip once and
+reuses the cached features (minutes on CPU).
+Evidence: `02_thai_ser/README.md` § New speakers; `MyDrive/speech_emotion/thai_ser/thai_ser_actor_split.json`.

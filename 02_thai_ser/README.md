@@ -62,3 +62,31 @@ test 540). All 40 test actors are also in train.
 - Remember the split caveat above: these are scores on voices seen in training.
 
 Full numbers: `MyDrive/speech_emotion/thai_ser/thai_ser_results.json` and `thai_ser_test_predictions.csv`.
+
+## New speakers: split by actor (notebook section 10, Colab CPU, 2026-12-18)
+
+5-fold cross-validation on all 5,395 clips, every clip predicted once. **Actor split:** `StratifiedGroupKFold`, 8 test
+actors per fold, none of them in training. **Random split:** the same protocol with `StratifiedKFold` by utterance, for
+a like-for-like comparison. The wav2vec2 layer is chosen per fold on an inner validation split (1/8 of the training
+data, same scheme). The 95% interval bootstraps actors (1,000 resamples).
+
+| Macro-F1 [95% CI] | Random split (heard voices) | Actor split (new voices) | Gap |
+|---|---|---|---|
+| MFCC + LogReg | 0.551 [0.531, 0.569] | 0.513 [0.492, 0.534] | 0.037 |
+| wav2vec2-base + LogReg | 0.657 [0.640, 0.674] | **0.605** [0.584, 0.627] | 0.052 |
+
+| Actor split, F1 | neutral | angry | happy | sad | frustrated | scripted | improvised | agreement ≥0.75 | agreement <0.75 |
+|---|---|---|---|---|---|---|---|---|---|
+| MFCC | 0.618 | 0.580 | 0.541 | 0.454 | 0.374 | 0.538 | 0.484 | 0.583 | 0.405 |
+| wav2vec2 | 0.650 | 0.683 | 0.669 | 0.554 | 0.470 | 0.644 | 0.572 | 0.684 | 0.486 |
+
+- **The realistic score for a new speaker is about 0.61** (wav2vec2), 0.05 below the shared-actor split. The gap is
+  smaller than RAVDESS's 0.12: with 40 actors and more varied speech, the model learns less from individual voices.
+- Per fold (8 new actors each), wav2vec2 scores 0.58–0.64. Per actor it ranges from 0.45 to 0.74 (median 0.59), so a
+  single new speaker can get a much worse model than the average.
+- **Sad drops most** for new voices (0.65 → 0.55): what sounds sad depends on the speaker's normal voice.
+- The chosen layer varies by fold (1, 4, 4, 5, 8), unlike the single random split (layer 0). Layer choice is noisy here;
+  the middle layers are about as good as the first.
+
+Full numbers: `MyDrive/speech_emotion/thai_ser/thai_ser_actor_split.json` and
+`thai_ser_actor_split_predictions.csv`.
