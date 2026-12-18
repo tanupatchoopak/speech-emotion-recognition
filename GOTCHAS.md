@@ -40,3 +40,10 @@ _Repeatable, non-obvious traps only. Each: symptom / cause / avoidance / verific
 - Cause: pandas turns empty strings into NaN by default.
 - Avoid: `pd.read_csv(path, keep_default_na=False)` (used in steps 9 and 10).
 - Verify: no warning in the step 9 / 10 output.
+
+## Colab kernel state is gone after a disconnect
+- Symptom: variables from an earlier cell (`meta`, `feats`, `cv`) are undefined; the notebook shows "Connect" again.
+- Cause: an idle or closed Colab tab ends the runtime; only Drive files survive.
+- Avoid: analyse saved outputs on Drive (`thai_ser_actor_split_predictions.csv`, `split.csv`, the feature cache)
+  instead of relying on kernel variables; mounting Drive in the new runtime needs the user's click.
+- Verify: `print(len(meta))` in a new cell before reusing state.

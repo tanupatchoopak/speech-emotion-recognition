@@ -21,6 +21,9 @@ The project is finished: all steps (0, 1, 3–10 as notebooks, 2 as recordings) 
   macro-F1 0.645 [0.603, 0.682], MFCC 0.564, with actors shared across splits. Actor-grouped 5-fold CV (2026-12-18,
   about 13 min from cached features): new speakers 0.605 [0.584, 0.627] vs 0.657 random split; MFCC 0.513 vs 0.551.
   Numbers in [02_thai_ser/README.md](02_thai_ser/README.md).
+  Chart page (private claude.ai artifact, Thai, 2026-12-18): https://claude.ai/artifact/6DzX3zb9LwS5bW9fEV331V ;
+  data checks, scores with CIs, confusion matrices in %, per-actor scores. Its CSVs were built from
+  `MyDrive/speech_emotion/thai_ser/thai_ser_actor_split_predictions.csv` and `split.csv`.
 - **Not verified:** step 5 (CNN) after its last code change (own-F1 definition, seed-0 reuse); tested locally only.
 
 ## Next
