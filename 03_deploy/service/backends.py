@@ -40,7 +40,9 @@ class OnnxBackend:
         self.feature_extractor = Wav2Vec2FeatureExtractor.from_pretrained(Path(encoder_file).parent)
         self.session = ort.InferenceSession(str(encoder_file), options, providers=["CPUExecutionProvider"])
 
-    def predict_proba(self, wave: torch.Tensor) -> np.ndarray:
+    def layer_means(self, wave: torch.Tensor) -> np.ndarray:
         inputs = self.feature_extractor(wave[0].numpy(), sampling_rate=16_000, return_tensors="np")["input_values"]
-        layer_means, = self.session.run(None, {"samples": inputs.astype(np.float32)})
-        return self.predictor.predict_proba_from_features(torch.from_numpy(layer_means)[None])[0]
+        return self.session.run(None, {"samples": inputs.astype(np.float32)})[0]
+
+    def predict_proba(self, wave: torch.Tensor) -> np.ndarray:
+        return self.predictor.predict_proba_from_features(torch.from_numpy(self.layer_means(wave))[None])[0]

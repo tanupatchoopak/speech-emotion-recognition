@@ -195,3 +195,8 @@ def test_disclaimer_matches_the_demo():
 
     from service.text import DISCLAIMER as SERVICE_DISCLAIMER
     assert SERVICE_DISCLAIMER == DISCLAIMER
+
+
+def test_chunked_body_with_a_false_length_is_refused(client):
+    r = client.post("/predict", content=iter([b"x"]), headers={"Content-Length": "1", "Transfer-Encoding": "chunked"})
+    assert r.status_code == 411

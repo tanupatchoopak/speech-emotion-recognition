@@ -1,5 +1,7 @@
 """Publish the model or the demo to Hugging Face. Add --dry-run to only list the files.
 
+Files in the target repo that are not part of the bundle are deleted, but only with --replace.
+
     python scripts/publish.py model --model-dir DIR --repo USER/NAME
     python scripts/publish.py space --repo USER/NAME --model-repo USER/NAME --model-revision COMMIT
 
@@ -16,6 +18,7 @@ from pathlib import Path
 DEPLOY = Path(__file__).resolve().parents[1]
 PROJECT = DEPLOY.parent / "01_speech_emotion"
 MODEL_FILES = ["config.json", "results/final_model.json", "results/wav2vec2-base_improved_head.pt"]
+SPACE_FILES = ["app.py", "README.md", "requirements.txt", "packages.txt"]      # named, so stray files stay out
 SPACE_SERVICE_FILES = ["__init__.py", "audio.py", "backends.py", "recognizer.py", "text.py"]
 MODEL_README_HEAD = """---
 license: cc-by-nc-sa-4.0
@@ -52,9 +55,8 @@ def build_model_bundle(model_dir: Path, out: Path) -> set[str]:
 
 
 def build_space_bundle(out: Path, model_repo: str, model_revision: str) -> set[str]:
-    for source in (DEPLOY / "space").iterdir():
-        if source.is_file():
-            copy(source, out / source.name)
+    for name in SPACE_FILES:
+        copy(DEPLOY / "space" / name, out / name)
     for name in SPACE_SERVICE_FILES:
         copy(DEPLOY / "service" / name, out / "service" / name)
     for source in (PROJECT / "src").glob("*.py"):
@@ -64,6 +66,14 @@ def build_space_bundle(out: Path, model_repo: str, model_revision: str) -> set[s
     return listing(out)
 
 
+def check_replacement(ours: set[str], remote: list[str], replace: bool) -> None:
+    """Stop before deleting files that someone else put in the target repo."""
+    lost = sorted(set(remote) - ours - {".gitattributes"})
+    if lost and not replace:
+        raise SystemExit("the target repo has other files, which would be deleted: " + ", ".join(lost)
+                         + "\nCheck --repo, then add --replace to go ahead.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("what", choices=["model", "space"])
@@ -71,6 +81,7 @@ def main() -> None:
     parser.add_argument("--model-dir", type=Path)
     parser.add_argument("--model-repo")
     parser.add_argument("--model-revision")
+    parser.add_argument("--replace", action="store_true", help="allow deleting other files in the target repo")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     if args.what == "model" and not args.model_dir:
@@ -93,6 +104,7 @@ def main() -> None:
             api.create_repo(args.repo, exist_ok=True)
         else:
             api.create_repo(args.repo, repo_type="space", space_sdk="gradio", space_hardware="zero-a10g", exist_ok=True)
+        check_replacement(names, api.list_repo_files(args.repo, repo_type=args.what), args.replace)
         commit = api.upload_folder(repo_id=args.repo, repo_type=args.what, folder_path=out, delete_patterns="*",
                                    commit_message="Publish from GitHub")
         print("commit:", commit.oid)

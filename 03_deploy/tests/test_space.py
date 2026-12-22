@@ -60,3 +60,16 @@ def test_uploads_are_deleted_and_limited(space):
     demo = space.build_demo()
     assert demo.delete_cache == (600, 600)         # check every 10 minutes, delete files older than 10 minutes
     assert space.LAUNCH["max_file_size"] == 10 * 1024 * 1024
+
+
+@pytest.mark.parametrize("message", ["You have exceeded your ZeroGPU runs limit", "Space app has reached its GPU limit"])
+def test_every_gpu_limit_is_explained(space, wav_2s, monkeypatch, message):
+    from spaces.zero.errors import ZeroGPUQuotaExceeded
+    monkeypatch.setattr(space, "infer", failing(ZeroGPUQuotaExceeded(message)))
+    assert "GPU limit" in space.recognise(str(wav_2s))[1]
+
+
+def test_busy_gpu_is_explained(space, wav_2s, monkeypatch):
+    from spaces.zero.errors import ZeroGPUQueueTimeout
+    monkeypatch.setattr(space, "infer", failing(ZeroGPUQueueTimeout("No GPU was available after 60s")))
+    assert "busy" in space.recognise(str(wav_2s))[1]

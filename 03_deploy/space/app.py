@@ -19,7 +19,8 @@ from service.text import DISCLAIMER  # noqa: E402
 
 REPO = "https://github.com/tanupatchoopak/speech-emotion-recognition"
 QUOTA = ("You have reached the daily GPU limit that Hugging Face sets for free demos. "
-         "Please try again tomorrow, or sign in to Hugging Face for a higher limit.")
+         "It resets 24 hours after your first use. Signed-in visitors get a higher limit.")
+BUSY = "The GPU is busy. Please try again in a minute."
 DELETE_CACHE = (600, 600)       # seconds: how often to look, and the age at which uploads are deleted
 LAUNCH = {"max_file_size": MAX_BYTES}
 
@@ -45,8 +46,12 @@ def recognise(path):
     except AudioError as e:
         return {}, str(e)
     except Exception as e:
-        if "quota" in str(e).lower():
+        # by name, because the module that defines these errors is not public API
+        kind = type(e).__name__
+        if kind == "ZeroGPUQuotaExceeded" or "quota" in str(e).lower():
             return {}, QUOTA
+        if kind == "ZeroGPUQueueTimeout":
+            return {}, BUSY
         logging.exception("prediction failed")
         return {}, "The demo could not process this clip. Please try again."
     text = f"**Prediction:** {p.emotion} ({p.confidence:.0%}) · {p.speech_seconds:.1f} s of speech"

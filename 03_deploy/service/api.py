@@ -68,8 +68,8 @@ class Model:
 def refuse_body(request: Request) -> JSONResponse | None:
     """Refuse a body that is too large (or of unknown size) before reading it."""
     length = request.headers.get("content-length")
-    if length is None:
-        return JSONResponse({"detail": "Content-Length is required."}, 411)
+    if length is None or "transfer-encoding" in request.headers:      # chunked: the length would be ignored
+        return JSONResponse({"detail": "Content-Length is required, without Transfer-Encoding."}, 411)
     if int(length) > MAX_BYTES + MULTIPART_OVERHEAD:
         return JSONResponse({"detail": TOO_LARGE}, 413)
     return None

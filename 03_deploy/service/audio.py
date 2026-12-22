@@ -7,12 +7,14 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 import torch
-from data import SR, as_cached, load_audio, trim_silence
+import torchaudio.functional as AF
+from data import SR, as_cached, trim_silence
 
 MAX_BYTES = 10 * 1024 * 1024
 MAX_SECONDS = 30.0
 MIN_SECONDS = 0.5
 SILENCE_PEAK = 1e-4
+ABSURD_PEAK = 1e4        # full scale is 1; far larger samples come from a damaged file and overflow later
 
 # torchaudio builds a filter that grows with sample_rate / gcd(sample_rate, 16000), so an odd rate in a small
 # file could use many GB of memory. Other rates are resampled by ffmpeg.
@@ -41,6 +43,7 @@ def decode_with_ffmpeg(path: Path) -> torch.Tensor:
 
 
 def _decode(path: Path) -> torch.Tensor:
+    """The same steps as data.load_audio, whose ffmpeg fallback has no limits and is not safe for uploads."""
     try:
         info = sf.info(str(path))
     except (RuntimeError, TypeError):      # not a format libsndfile knows
@@ -50,9 +53,11 @@ def _decode(path: Path) -> torch.Tensor:
     if info.samplerate not in COMMON_RATES:
         return decode_with_ffmpeg(path)
     try:
-        return load_audio(path, SR)
-    except (RuntimeError, subprocess.CalledProcessError) as e:
-        raise AudioError(UNREADABLE) from e
+        samples, rate = sf.read(str(path), dtype="float32", always_2d=True)
+    except RuntimeError:                   # the header was fine but the content is not
+        return decode_with_ffmpeg(path)
+    wave = torch.from_numpy(samples.T).mean(0, keepdim=True)
+    return wave if rate == SR else AF.resample(wave, rate, SR)
 
 
 def load_speech(path: Path) -> torch.Tensor:
@@ -62,7 +67,7 @@ def load_speech(path: Path) -> torch.Tensor:
         raise AudioError(UNREADABLE)
     if wave.shape[-1] > MAX_SECONDS * SR:
         raise AudioError(TOO_LONG)
-    if not torch.isfinite(wave).all():
+    if not torch.isfinite(wave).all() or wave.abs().max() > ABSURD_PEAK:
         raise AudioError("The audio contains invalid samples.")
     if wave.abs().max() < SILENCE_PEAK:    # trim_silence keeps a completely silent clip whole
         raise AudioError("No speech was found in the audio.")
