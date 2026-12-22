@@ -1,0 +1,36 @@
+name: deploy-space
+
+on:
+  workflow_dispatch:
+    inputs:
+      space_repo:
+        description: "Space, as user/name"
+        required: true
+      model_repo:
+        description: "Model repo, as user/name"
+        required: true
+      model_revision:
+        description: "Commit hash of the model repo"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install huggingface_hub==2.8.0
+      - env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          SPACE_REPO: ${{ inputs.space_repo }}
+          MODEL_REPO: ${{ inputs.model_repo }}
+          MODEL_REVISION: ${{ inputs.model_revision }}
+        run: >-
+          python 03_deploy/scripts/publish.py space --repo "$SPACE_REPO"
+          --model-repo "$MODEL_REPO" --model-revision "$MODEL_REVISION"

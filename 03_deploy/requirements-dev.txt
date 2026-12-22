@@ -1,0 +1,10 @@
+-r requirements.txt
+pytest==9.2.0
+httpx==0.29.0
+gradio==6.34.0
+spaces==0.53.0
+matplotlib==3.11.2
+scikit-learn==1.10.0
+onnx==1.24.0
+onnxscript==0.7.2
+psutil==7.2.2

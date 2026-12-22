@@ -1,6 +1,9 @@
 data/
 *.pt
 *.pth
+*.onnx
+*.safetensors
+03_deploy/tiny/
 __pycache__/
 .ipynb_checkpoints/
 .venv/

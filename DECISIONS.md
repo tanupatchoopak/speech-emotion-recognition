@@ -11,6 +11,7 @@ _Supersede an entry by adding a new one that references it; never edit an old en
 - D-006 — 2026-12-17 — Public GitHub repo with code only
 - D-007 — 2026-12-17 — THAI SER experiment: random split by utterance, studios 1–20, con mic
 - D-008 — 2026-12-18 — THAI SER: actor-grouped 5-fold CV for new-speaker scores
+- D-009 — 2026-12-22 — Deployment: free Hugging Face Gradio Space, API and Docker in the repo
 
 ## D-001 — 2026-12-17 — Speaker-independent split
 Status: accepted
@@ -82,3 +83,12 @@ Rationale: the user asked to separate speakers between train and test after the 
 split would leave about 4 test actors (wide CI, like RAVDESS's 2); CV over all 40 actors uses every clip once and
 reuses the cached features (minutes on CPU).
 Evidence: `02_thai_ser/README.md` § New speakers; `MyDrive/speech_emotion/thai_ser/thai_ser_actor_split.json`.
+
+## D-009 — 2026-12-22 — Deployment: free Hugging Face Gradio Space, API and Docker in the repo
+Status: accepted
+Decision: the public demo is a Gradio Space on ZeroGPU; the FastAPI service is built and smoke-tested in GitHub Actions
+but not hosted. Rejected: Cloud Run (needs a billing card; possible later with the same image) and a paid Docker Space.
+Rationale: the owner wants a free portfolio demo, and free Hugging Face accounts cannot create Docker Spaces.
+Consequences: no live traffic, so monitoring exists as `/metrics` only. ONNX backends serve the API, not the Space; one is
+used only if validation macro-F1 is at most 0.01 below PyTorch.
+Evidence: `docs/superpowers/specs/2026-12-22-speech-emotion-deploy-design.md`, `03_deploy/README.md`.
