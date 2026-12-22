@@ -1,0 +1,6 @@
+# Only what 03_deploy/Dockerfile copies
+*
+!03_deploy/requirements.txt
+!03_deploy/service
+!01_speech_emotion/src
+**/__pycache__

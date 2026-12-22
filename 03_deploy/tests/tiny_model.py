@@ -1,10 +1,9 @@
 """A tiny random model with the same files as the real one, for tests and the container smoke test.
 
-Its predictions are meaningless. Usage: python tests/tiny_model.py OUT_DIR [--encoder-path PATH]
+Its predictions are meaningless. Usage: python tests/tiny_model.py OUT_DIR
 """
 from __future__ import annotations
 
-import argparse
 import json
 import sys
 from pathlib import Path
@@ -20,8 +19,8 @@ from pretrained import LayerWeightedHead  # noqa: E402
 HIDDEN, LAYERS = 32, 2
 
 
-def write_tiny_model(out: Path, encoder_path: str | None = None) -> Path:
-    """`encoder_path` is the encoder folder as the service will see it (for example inside a container)."""
+def write_tiny_model(out: Path) -> Path:
+    """The checkpoint stores the absolute path of `out`/encoder, so keep the folder where it was written."""
     out = Path(out).resolve()
     (out / "results").mkdir(parents=True, exist_ok=True)
     torch.manual_seed(0)
@@ -32,7 +31,7 @@ def write_tiny_model(out: Path, encoder_path: str | None = None) -> Path:
 
     head_kwargs = {"n_layers": LAYERS + 1, "dim": HIDDEN, "n_classes": len(EMOTIONS), "dropout": 0.3}
     torch.save({"state_dict": LayerWeightedHead(**head_kwargs).state_dict(),
-                "model_name": encoder_path or str(out / "encoder"), "head_kwargs": head_kwargs,
+                "model_name": str(out / "encoder"), "head_kwargs": head_kwargs,
                 "feat_mean": torch.zeros(LAYERS + 1, HIDDEN), "feat_std": torch.ones(LAYERS + 1, HIDDEN)},
                out / "results" / "wav2vec2-base_improved_head.pt")
     (out / "results" / "final_model.json").write_text(
@@ -44,8 +43,4 @@ def write_tiny_model(out: Path, encoder_path: str | None = None) -> Path:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("out", type=Path)
-    parser.add_argument("--encoder-path")
-    args = parser.parse_args()
-    print(write_tiny_model(args.out, args.encoder_path))
+    print(write_tiny_model(Path(sys.argv[1])))
