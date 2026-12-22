@@ -10,6 +10,7 @@ Goal: practice ML end to end, from collecting data and preparing a dataset to tr
   my_digits/            Your own digit images (file name starts with the true digit, e.g. 3_a.png)
 01_speech_emotion/      Main project: speech emotion recognition on RAVDESS (see the README inside)
 02_thai_ser/            Follow-up: Thai speech emotion recognition on THAI SER (see the README inside)
+03_deploy/              Serving: prediction API in Docker, tests, CI and a Gradio demo (see the README inside)
 ```
 
 ## Opening a notebook in Colab
