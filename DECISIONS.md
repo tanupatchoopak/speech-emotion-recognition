@@ -12,6 +12,7 @@ _Supersede an entry by adding a new one that references it; never edit an old en
 - D-007 — 2026-12-17 — THAI SER experiment: random split by utterance, studios 1–20, con mic
 - D-008 — 2026-12-18 — THAI SER: actor-grouped 5-fold CV for new-speaker scores
 - D-009 — 2026-12-22 — Deployment: free Hugging Face Gradio Space, API and Docker in the repo
+- D-010 — 2026-12-30 — ONNX (not int8) is the CPU backend to use
 
 ## D-001 — 2026-12-17 — Speaker-independent split
 Status: accepted
@@ -92,3 +93,11 @@ Rationale: the owner wants a free portfolio demo, and free Hugging Face accounts
 Consequences: no live traffic, so monitoring exists as `/metrics` only. ONNX backends serve the API, not the Space; one is
 used only if validation macro-F1 is at most 0.01 below PyTorch.
 Evidence: `docs/superpowers/specs/2026-12-22-speech-emotion-deploy-design.md`, `03_deploy/README.md`.
+
+## D-010 — 2026-12-30 — ONNX (not int8) is the CPU backend to use
+Status: accepted
+Decision: use `BACKEND=onnx` when serving the API on CPU. The code default stays `torch`, because the ONNX files are made
+locally by `scripts/export_onnx.py` and are not published.
+Rationale: on 120 validation clips ONNX was 29% faster with 120/120 equal answers. int8 was faster still but lost 0.023
+macro-F1, over D-009's 0.01 limit.
+Evidence: `03_deploy/README.md` § Speed on CPU.

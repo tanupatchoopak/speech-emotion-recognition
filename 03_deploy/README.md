@@ -13,7 +13,9 @@ audio -> checks -> Recognizer -> FastAPI: /predict /health /metrics   (Docker, C
 
 ## Status
 - API, Docker image, tests and CI work, using a tiny random model.
-- The demo is **not published yet**, and the speed comparison has **not been run on the real model yet**.
+- The real model gives the same answers as the notebook evaluation: **30/30** clips agree (`check_parity.py`, 2026-12-30).
+- The model is public: [Uriel13/speech-emotion-wav2vec2](https://huggingface.co/Uriel13/speech-emotion-wav2vec2), commit `760d37f9a61ecea4f29b89f53d31a0cb085904b1`.
+- The demo is **not published yet**.
 - The API is not hosted anywhere and has no real traffic, so there is no live monitoring to show.
 
 ## Run the API
@@ -48,6 +50,19 @@ docker run -p 8000:8000 -v "$MODEL:/model:ro" -e MODEL_DIR=/model speech-emotion
 - `/metrics` (Prometheus) has request counts by status, latency, predicted emotions and confidence.
 - **Privacy:** the API deletes the temporary copy after each prediction. Logs hold status, latency, speech length,
   emotion and confidence, never audio, file names or addresses. The demo deletes uploads within about 20 minutes.
+
+## Speed on CPU
+120 validation clips, 4 threads, Intel Core laptop on battery, 2026-12-30:
+
+| Backend | Median ms | p95 ms | Peak memory MB | Encoder MB | Macro-F1 | Agrees with PyTorch |
+|---|---|---|---|---|---|---|
+| torch | 1680 | 2086 | 952 | - | 0.824 | 120/120 |
+| **onnx** (chosen) | 1201 | 1778 | 913 | 379 | 0.824 | 120/120 |
+| onnx-int8 | 749 | 1006 | 661 | 123 | 0.801 | 116/120 |
+
+ONNX is 29% faster than PyTorch with the same answers. int8 is 55% faster but loses 0.023 macro-F1, more than the 0.01
+limit set beforehand. On the test clips ONNX scores 0.725, the same as the model card. A short run with the backends
+taking turns gave the same order. Compare the rows with each other only: the machine was on battery and not idle.
 
 ## Tests
 ```bash

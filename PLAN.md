@@ -2,8 +2,8 @@
 
 _The current state only, not a log. Over ~200 lines: move finished entries to `docs/archive/PLAN-<date>.md` and leave a pointer._
 
-## Current checkpoint (2026-12-22)
-The learning project is finished; deployment (D-009) is in progress on branch `deploy-service`: all steps (0, 1, 3–10 as notebooks, 2 as recordings) have been run in Colab.
+## Current checkpoint (2026-12-30)
+The learning project is finished; deployment (D-009) is merged to `main`, with the model published and the demo pending: all steps (0, 1, 3–10 as notebooks, 2 as recordings) have been run in Colab.
 
 - **Final model:** wav2vec2 head improved (frozen wav2vec2-base, layer-mean features, trained head), T = 0.80.
   Test macro-F1 0.725 [0.635, 0.800]; baseline 0.585, CNN 0.55–0.59. Full numbers in
@@ -24,16 +24,19 @@ The learning project is finished; deployment (D-009) is in progress on branch `d
   Chart page (private claude.ai artifact, Thai, 2026-12-18): https://claude.ai/artifact/6DzX3zb9LwS5bW9fEV331V ;
   data checks, scores with CIs, confusion matrices in %, per-actor scores. Its CSVs were built from
   `MyDrive/speech_emotion/thai_ser/thai_ser_actor_split_predictions.csv` and `split.csv`.
-- **Deployment (2026-12-22):** API, Docker image, demo page, ONNX backends and benchmark script are written in
-  [03_deploy/](03_deploy/README.md), tested with a tiny random model only. Not done: the real model has not been run
-  through the service, nothing is published, and the benchmark has no real numbers.
+- **Deployment (2026-12-30):** API, Docker image, demo page, ONNX backends and benchmark are in
+  [03_deploy/](03_deploy/README.md). Checked with the real model: 30/30 parity, and the benchmark chose ONNX (D-010).
+  Local copies of the model, ONNX files and RAVDESS are in `~/.cache/ser-deploy/`, outside the repo.
+  The model is public at [Uriel13/speech-emotion-wav2vec2](https://huggingface.co/Uriel13/speech-emotion-wav2vec2) (revision in the 03_deploy README);
+  the Space is not.
+- **Blocked:** the public Space. The owner's Hugging Face account was created on 2026-12-30, and a free ZeroGPU Space
+  needs an account older than 30 days, so 2027-01-30 at the earliest.
 - **Not verified:** step 5 (CNN) after its last code change (own-F1 definition, seed-0 reuse); tested locally only.
 
 ## Next
-1. Finish the deployment ([plan](docs/superpowers/plans/2026-12-22-speech-emotion-deploy.md), task 4 steps 5–8 and task 5
-   step 4). Needs from the owner: `config.json`, `results/final_model.json`, `results/wav2vec2-base_improved_head.pt` and
-   `results/predictions.csv` from Drive; a Hugging Face account (verified email, older than 30 days); a yes before each
-   publication. Done means 30/30 parity, a public Space that works signed out, and a filled benchmark table.
+1. Publish ([plan](docs/superpowers/plans/2026-12-22-speech-emotion-deploy.md), task 4 steps 7–8): the Space, from
+   2027-01-30. Needs from the owner: a yes before publication, and the `HF_TOKEN` GitHub secret (a write token) for the
+   `deploy-space` workflow. Done means a public Space that works signed out.
 2. Rerun step 5 in Colab when a GPU is available (CPU: >12 min per epoch, 60 epochs × 3 seeds). Done means
    `results/cnn.json` has the new own-F1 definition and the CNN numbers in the card are rechecked.
 
